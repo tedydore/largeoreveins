@@ -1,0 +1,26 @@
+{
+  "id": "largeoreveins:copper_zinc_pipe",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "create:zinc_ore",
+    "minecraft:deepslate": "create:deepslate_zinc_ore"
+  },
+  "maxY": 32,
+  "minY": -40,
+  "size": 150,
+  "type": "PIPE",
+  "default_weight": 4,
+  "enabled": true,
+  "radius": 4,
+  "height": 26,
+  "density": 0.65,
+  "noise": 0.4,
+  "ore_weights": {
+    "minecraft:copper_ore": 65,
+    "create:zinc_ore": 35
+  },
+  "min_skew": 2,
+  "max_skew": 6,
+  "min_slant": 1,
+  "max_slant": 8
+}

@@ -15,5 +15,16 @@ public record OreVeinConfig(
         VeinType type,
         int defaultWeight,
         Map<String, Integer> biomeWeights,
-        boolean enabled
+        boolean enabled,
+
+        int radius,
+        int height,
+        double density,
+        double noise,
+
+        Map<ResourceLocation, Integer> oreWeights,
+        int minSkew,
+        int maxSkew,
+        int minSlant,
+        int maxSlant
 ) {}

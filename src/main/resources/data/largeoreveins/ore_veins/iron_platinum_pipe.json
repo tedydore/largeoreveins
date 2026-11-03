@@ -1,0 +1,26 @@
+{
+  "id": "largeoreveins:iron_platinum_pipe",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:deepslate": "minecraft:deepslate_iron_ore",
+    "minecraft:tuff": "minecraft:deepslate_iron_ore"
+  },
+  "maxY": -24,
+  "minY": -58,
+  "size": 110,
+  "type": "PIPE",
+  "default_weight": 1,
+  "enabled": true,
+  "radius": 4,
+  "height": 28,
+  "density": 0.6,
+  "noise": 0.45,
+  "ore_weights": {
+    "minecraft:deepslate_iron_ore": 90,
+    "createpropulsion:deepslate_platinum_ore": 10
+  },
+  "min_skew": 2,
+  "max_skew": 6,
+  "min_slant": 1,
+  "max_slant": 8
+}

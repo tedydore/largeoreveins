@@ -1,21 +1,26 @@
 {
-  "id": "largeoreveins:coal_vein",
+  "id": "largeoreveins:coal_disk",
   "dimension": "minecraft:overworld",
   "replace_blocks": {
     "minecraft:stone": "minecraft:coal_ore",
     "minecraft:deepslate": "minecraft:deepslate_coal_ore",
-    "minecraft:andesite": "minecraft:coal_ore",
     "minecraft:diorite": "minecraft:coal_ore",
     "minecraft:granite": "minecraft:coal_ore",
     "minecraft:tuff": "minecraft:deepslate_coal_ore"
   },
-  "maxY": 80,
+  "maxY": 120,
   "minY": 0,
-  "size": 50,
-  "type": "BLOB",
-  "default_weight": 5,
-  "biome_weights": {
-    "#c:is_ocean": 10
-  },
-  "enabled": true
+  "size": 160,
+  "type": "DISK",
+  "default_weight": 8,
+  "enabled": true,
+  "radius": 12,
+  "height": 3,
+  "density": 0.65,
+  "noise": 0.25,
+  "ore_weights": {},
+  "min_skew": 1,
+  "max_skew": 4,
+  "min_slant": 0,
+  "max_slant": 2
 }

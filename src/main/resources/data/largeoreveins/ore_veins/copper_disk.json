@@ -1,0 +1,25 @@
+{
+  "id": "largeoreveins:copper_disk",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "minecraft:copper_ore",
+    "minecraft:deepslate": "minecraft:deepslate_copper_ore",
+    "minecraft:granite": "minecraft:copper_ore",
+    "minecraft:tuff": "minecraft:deepslate_copper_ore"
+  },
+  "maxY": 80,
+  "minY": -16,
+  "size": 180,
+  "type": "DISK",
+  "default_weight": 7,
+  "enabled": true,
+  "radius": 10,
+  "height": 5,
+  "density": 0.7,
+  "noise": 0.35,
+  "ore_weights": {},
+  "min_skew": 1,
+  "max_skew": 5,
+  "min_slant": 0,
+  "max_slant": 3
+}

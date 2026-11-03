@@ -1,0 +1,24 @@
+{
+  "id": "largeoreveins:gold_cluster",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "minecraft:gold_ore",
+    "minecraft:deepslate": "minecraft:deepslate_gold_ore",
+    "minecraft:tuff": "minecraft:deepslate_gold_ore"
+  },
+  "maxY": 16,
+  "minY": -48,
+  "size": 45,
+  "type": "CLUSTER",
+  "default_weight": 3,
+  "enabled": true,
+  "radius": 5,
+  "height": 6,
+  "density": 0.65,
+  "noise": 0.2,
+  "ore_weights": {},
+  "min_skew": 0,
+  "max_skew": 2,
+  "min_slant": 0,
+  "max_slant": 2
+}

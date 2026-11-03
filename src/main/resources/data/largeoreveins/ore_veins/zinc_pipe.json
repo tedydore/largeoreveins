@@ -1,0 +1,23 @@
+{
+  "id": "largeoreveins:zinc_pipe",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "create:zinc_ore",
+    "minecraft:deepslate": "create:deepslate_zinc_ore"
+  },
+  "maxY": 48,
+  "minY": -32,
+  "size": 130,
+  "type": "PIPE",
+  "default_weight": 5,
+  "enabled": true,
+  "radius": 4,
+  "height": 24,
+  "density": 0.65,
+  "noise": 0.3,
+  "ore_weights": {},
+  "min_skew": 2,
+  "max_skew": 6,
+  "min_slant": 1,
+  "max_slant": 7
+}

@@ -1,0 +1,26 @@
+{
+  "id": "largeoreveins:copper_tin_pipe",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "create_ironworks:tin_ore",
+    "minecraft:deepslate": "create_ironworks:deepslate_tin_ore"
+  },
+  "maxY": 48,
+  "minY": -32,
+  "size": 180,
+  "type": "PIPE",
+  "default_weight": 4,
+  "enabled": true,
+  "radius": 5,
+  "height": 30,
+  "density": 0.7,
+  "noise": 0.35,
+  "ore_weights": {
+    "minecraft:copper_ore": 75,
+    "create_ironworks:tin_ore": 25
+  },
+  "min_skew": 2,
+  "max_skew": 7,
+  "min_slant": 1,
+  "max_slant": 8
+}

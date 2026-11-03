@@ -1,0 +1,23 @@
+{
+  "id": "largeoreveins:diamond_cluster",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:deepslate": "minecraft:deepslate_diamond_ore",
+    "minecraft:tuff": "minecraft:deepslate_diamond_ore"
+  },
+  "maxY": -32,
+  "minY": -58,
+  "size": 28,
+  "type": "CLUSTER",
+  "default_weight": 1,
+  "enabled": true,
+  "radius": 4,
+  "height": 5,
+  "density": 0.5,
+  "noise": 0.25,
+  "ore_weights": {},
+  "min_skew": 0,
+  "max_skew": 1,
+  "min_slant": 0,
+  "max_slant": 1
+}

@@ -1,0 +1,24 @@
+{
+  "id": "largeoreveins:lead_disk",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "cgs:lead_ore",
+    "minecraft:deepslate": "cgs:deepslate_lead_ore",
+    "minecraft:tuff": "cgs:deepslate_lead_ore"
+  },
+  "maxY": 16,
+  "minY": -48,
+  "size": 100,
+  "type": "DISK",
+  "default_weight": 3,
+  "enabled": true,
+  "radius": 7,
+  "height": 4,
+  "density": 0.7,
+  "noise": 0.3,
+  "ore_weights": {},
+  "min_skew": 1,
+  "max_skew": 4,
+  "min_slant": 0,
+  "max_slant": 3
+}

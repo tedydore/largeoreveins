@@ -125,11 +125,90 @@ public class OreVeinConfigLoader extends SimpleJsonResourceReloadListener {
         // enabled
         boolean enabled = !json.has("enabled") || json.get("enabled").getAsBoolean();
 
+        int radius = json.has("radius")
+                ? json.get("radius").getAsInt()
+                : Math.max(1, size / 2);
+
+        int height = json.has("height")
+                ? json.get("height").getAsInt()
+                : Math.max(1, size);
+
+        double density = json.has("density")
+                ? json.get("density").getAsDouble()
+                : 0.8;
+
+        double noise = json.has("noise")
+                ? json.get("noise").getAsDouble()
+                : 0.2;
+
+        int minSkew = json.has("minSkew")
+                ? json.get("minSkew").getAsInt()
+                : 0;
+
+        int maxSkew = json.has("maxSkew")
+                ? json.get("maxSkew").getAsInt()
+                : 0;
+
+        int minSlant = json.has("minSlant")
+                ? json.get("minSlant").getAsInt()
+                : 0;
+
+        int maxSlant = json.has("maxSlant")
+                ? json.get("maxSlant").getAsInt()
+                : 0;
+
+        // Validate configuration values.
+        if (size < 1) {
+            throw new IllegalArgumentException("size must be >= 1");
+        }
+        if (radius < 1) {
+            throw new IllegalArgumentException("radius must be >= 1");
+        }
+        if (height < 1) {
+            throw new IllegalArgumentException("height must be >= 1");
+        }
+        if (!Double.isFinite(density) || density < 0.0 || density > 1.0) {
+            throw new IllegalArgumentException("density must be between 0 and 1");
+        }
+        if (!Double.isFinite(noise) || noise < 0.0 || noise > 1.0) {
+            throw new IllegalArgumentException("noise must be between 0 and 1");
+        }
+        if (minY > maxY) {
+            throw new IllegalArgumentException("minY must be <= maxY");
+        }
+
+        if (minSkew < 0 || maxSkew < minSkew
+                || minSlant < 0 || maxSlant < minSlant) {
+            throw new IllegalArgumentException(
+                    "Invalid skew/slant range"
+            );
+        }
+
+        Map<ResourceLocation, Integer> oreWeights =
+                new LinkedHashMap<>();
+
+        if (json.has("ore_weights")) {
+            JsonObject ores = json.getAsJsonObject("ore_weights");
+
+            for (Map.Entry<String, JsonElement> e : ores.entrySet()) {
+                int weight = e.getValue().getAsInt();
+
+                if (weight > 0) {
+                    oreWeights.put(
+                            ResourceLocation.parse(e.getKey()),
+                            weight
+                    );
+                }
+            }
+        }
+
         return new OreVeinConfig(
             id, dimension, replaceBlocks,
             rareBlock, rareBlockChance,
             maxY, minY, size, type,
-            defaultWeight, biomeWeights, enabled
+            defaultWeight, biomeWeights, enabled,
+            radius, height, density, noise, oreWeights,
+            minSkew, maxSkew, minSlant, maxSlant
         );
     }
 }

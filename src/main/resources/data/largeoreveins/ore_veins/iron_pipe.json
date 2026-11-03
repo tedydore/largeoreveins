@@ -1,0 +1,24 @@
+{
+  "id": "largeoreveins:iron_pipe",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "minecraft:iron_ore",
+    "minecraft:deepslate": "minecraft:deepslate_iron_ore",
+    "minecraft:tuff": "minecraft:deepslate_iron_ore"
+  },
+  "maxY": 64,
+  "minY": -48,
+  "size": 220,
+  "type": "PIPE",
+  "default_weight": 7,
+  "enabled": true,
+  "radius": 5,
+  "height": 36,
+  "density": 0.7,
+  "noise": 0.3,
+  "ore_weights": {},
+  "min_skew": 2,
+  "max_skew": 8,
+  "min_slant": 2,
+  "max_slant": 10
+}

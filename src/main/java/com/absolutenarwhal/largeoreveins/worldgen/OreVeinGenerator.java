@@ -111,7 +111,7 @@ public class OreVeinGenerator {
                 if (vein == null || !vein.enabled()) continue;
 
                 Random random = seededRandom(level.getSeed(), nearbyPos.x, nearbyPos.z, dimension);
-                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random);
+                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, level.getSeed());
                 anyPlaced = true;
             }
         }
@@ -121,22 +121,88 @@ public class OreVeinGenerator {
         }
     }
 
-    private static void rollChunkIfNeeded(ChunkPos pos, ResourceLocation dimension, ServerLevel level, List<OreVeinConfig> candidates, Holder<Biome> biome) {
-        if (!ROLLED_CHUNKS.computeIfAbsent(dimension, k -> new HashSet<>()).add(pos.toLong())) return;
+//    private static void rollChunkIfNeeded(ChunkPos pos, ResourceLocation dimension, ServerLevel level, List<OreVeinConfig> candidates, Holder<Biome> biome) {
+//        if (!ROLLED_CHUNKS.computeIfAbsent(dimension, k -> new HashSet<>()).add(pos.toLong())) return;
+//
+//        Random random = seededRandom(level.getSeed(), pos.x, pos.z, dimension);
+//        if (random.nextInt(Config.CHUNKS_PER_VEIN.getAsInt()) != 0) return;
+//
+//        OreVeinConfig selected = selectWeighted(candidates, random, biome, level);
+//        if (selected == null) return;
+//
+//        int x = pos.getMinBlockX() + random.nextInt(16);
+//        int z = pos.getMinBlockZ() + random.nextInt(16);
+//        int y = selected.minY() + random.nextInt(Math.max(1, selected.maxY() - selected.minY()));
+//
+//        VEIN_ORIGINS
+//            .computeIfAbsent(dimension, k -> new HashMap<>())
+//            .put(pos.toLong(), new VeinOrigin(selected.id(), new BlockPos(x, y, z)));
+//    }
 
-        Random random = seededRandom(level.getSeed(), pos.x, pos.z, dimension);
-        if (random.nextInt(Config.CHUNKS_PER_VEIN.getAsInt()) != 0) return;
+    private static void rollChunkIfNeeded(
+            ChunkPos pos,
+            ResourceLocation dimension,
+            ServerLevel level,
+            List<OreVeinConfig> candidates,
+            Holder<Biome> biome
+    ) {
+        if (!ROLLED_CHUNKS
+                .computeIfAbsent(dimension, k -> new HashSet<>())
+                .add(pos.toLong())) {
+            return;
+        }
 
-        OreVeinConfig selected = selectWeighted(candidates, random, biome, level);
-        if (selected == null) return;
+        if (candidates.isEmpty()) {
+            return;
+        }
+
+        Random random = seededRandom(
+                level.getSeed(),
+                pos.x,
+                pos.z,
+                dimension
+        );
+
+        // Общий шанс появления любой жилы в чанке.
+        double spawnChance = Config.VEIN_SPAWN_CHANCE.get();
+
+        if (random.nextDouble() >= spawnChance) {
+            return;
+        }
+
+        // Выбираем одну жилу по весам и биому.
+        OreVeinConfig selected = selectWeighted(
+                candidates,
+                random,
+                biome,
+                level
+        );
+
+        if (selected == null) {
+            return;
+        }
 
         int x = pos.getMinBlockX() + random.nextInt(16);
         int z = pos.getMinBlockZ() + random.nextInt(16);
-        int y = selected.minY() + random.nextInt(Math.max(1, selected.maxY() - selected.minY()));
+
+        int minY = selected.minY();
+        int maxY = selected.maxY();
+
+        if (maxY < minY) {
+            return;
+        }
+
+        int y = minY + random.nextInt(maxY - minY + 1);
 
         VEIN_ORIGINS
-            .computeIfAbsent(dimension, k -> new HashMap<>())
-            .put(pos.toLong(), new VeinOrigin(selected.id(), new BlockPos(x, y, z)));
+                .computeIfAbsent(dimension, k -> new HashMap<>())
+                .put(
+                        pos.toLong(),
+                        new VeinOrigin(
+                                selected.id(),
+                                new BlockPos(x, y, z)
+                        )
+                );
     }
 
     private static OreVeinConfig selectWeighted(List<OreVeinConfig> candidates, Random random, Holder<Biome> biome, ServerLevel level) {
