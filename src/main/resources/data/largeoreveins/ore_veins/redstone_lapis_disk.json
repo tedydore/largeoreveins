@@ -1,0 +1,27 @@
+{
+  "id": "largeoreveins:redstone_lapis_disk",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "minecraft:redstone_ore",
+    "minecraft:deepslate": "minecraft:deepslate_redstone_ore",
+    "minecraft:tuff": "minecraft:deepslate_redstone_ore"
+  },
+  "maxY": 10,
+  "minY": -38,
+  "size": 100,
+  "type": "DISK",
+  "default_weight": 4,
+  "enabled": true,
+  "radius": 30,
+  "height": 6,
+  "density": 0.4,
+  "noise": 0.3,
+  "ore_weights": {
+    "minecraft:redstone_ore": 60,
+    "minecraft:lapis_ore": 40
+  },
+  "min_skew": 2,
+  "max_skew": 4,
+  "min_slant": 1,
+  "max_slant": 3
+}

@@ -1,0 +1,29 @@
+{
+  "id": "largeoreveins:coal_diamond_disk",
+  "dimension": "minecraft:overworld",
+  "replace_blocks": {
+    "minecraft:stone": "minecraft:coal_ore",
+    "minecraft:deepslate": "minecraft:deepslate_coal_ore",
+    "minecraft:diorite": "minecraft:coal_ore",
+    "minecraft:granite": "minecraft:coal_ore",
+    "minecraft:tuff": "minecraft:deepslate_coal_ore"
+  },
+  "maxY": -30,
+  "minY": -58,
+  "size": 130,
+  "type": "DISK",
+  "default_weight": 2,
+  "enabled": true,
+  "radius": 20,
+  "height": 6,
+  "density": 0.40,
+  "noise": 0.25,
+  "ore_weights": {
+    "minecraft:coal_ore": 85,
+    "minecraft:diamond_ore": 15
+  },
+  "min_skew": 3,
+  "max_skew": 8,
+  "min_slant": 1,
+  "max_slant": 2
+}

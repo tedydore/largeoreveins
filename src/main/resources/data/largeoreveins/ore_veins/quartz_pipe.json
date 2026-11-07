@@ -1,0 +1,23 @@
+{
+  "id": "largeoreveins:quartz_pipe",
+  "dimension": "minecraft:nether",
+  "replace_blocks": {
+    "minecraft:netherrack": "minecraft:nether_quartz_ore",
+    "minecraft:basalt": "minecraft:nether_quartz_ore"
+  },
+  "maxY": 90,
+  "minY": 20,
+  "size": 120,
+  "type": "PIPE",
+  "default_weight": 4,
+  "enabled": true,
+  "radius": 8,
+  "height": 20,
+  "density": 0.4,
+  "noise": 0.35,
+  "ore_weights": {},
+  "min_skew": 2,
+  "max_skew": 6,
+  "min_slant": 4,
+  "max_slant": 7
+}

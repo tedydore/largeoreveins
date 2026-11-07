@@ -11,13 +11,13 @@
   "type": "PIPE",
   "default_weight": 5,
   "enabled": true,
-  "radius": 4,
-  "height": 24,
-  "density": 0.65,
-  "noise": 0.3,
+  "radius": 10,
+  "height": 7,
+  "density": 0.5,
+  "noise": 0.7,
   "ore_weights": {},
   "min_skew": 2,
   "max_skew": 6,
-  "min_slant": 1,
+  "min_slant": 3,
   "max_slant": 7
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -110,8 +111,14 @@ public class OreVeinGenerator {
                 OreVeinConfig vein = OreVeinConfigLoader.getVein(origin.veinId()).orElse(null);
                 if (vein == null || !vein.enabled()) continue;
 
+                long veinSeed = getVeinSeed(
+                        level.getSeed(),
+                        origin.origin(),
+                        vein.id()
+                );
+
                 Random random = seededRandom(level.getSeed(), nearbyPos.x, nearbyPos.z, dimension);
-                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, level.getSeed());
+                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, veinSeed, level);
                 anyPlaced = true;
             }
         }
@@ -244,5 +251,34 @@ public class OreVeinGenerator {
             ^ ((long) chunkZ * 132897987541L)
             ^ dimension.toString().hashCode();
         return new Random(seed);
+    }
+
+    private static long getVeinSeed(
+            long worldSeed,
+            BlockPos origin,
+            ResourceLocation veinId
+    ) {
+        long seed = worldSeed;
+
+        seed ^= (long) origin.getX() * 341873128712L;
+        seed ^= (long) origin.getY() * 132897987541L;
+        seed ^= (long) origin.getZ() * 42317861L;
+        seed ^= (long) veinId.hashCode() * 0x9E3779B97F4A7C15L;
+
+        // Перемешивание битов
+        seed = (seed ^ (seed >>> 30)) * 0xBF58476D1CE4E5B9L;
+        seed = (seed ^ (seed >>> 27)) * 0x94D049BB133111EBL;
+        seed ^= seed >>> 31;
+
+        return seed;
+    }
+
+    public static byte[] convertLittleEndian(long value) {
+        byte[] result = new byte[8];
+        for (int i = 0; i < 8; i++) {
+            result[i] = (byte) (value & 0xFF);
+            value >>>= 8;
+        }
+        return result;
     }
 }
