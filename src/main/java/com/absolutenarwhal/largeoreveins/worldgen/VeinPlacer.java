@@ -460,30 +460,68 @@ public class VeinPlacer {
 
 //        ResourceLocation replacement = vein.replaceBlocks().get(existingId);
 //        if (replacement == null) return;
+
+
+//        ResourceLocation replacement = vein.replaceBlocks().get(existingId);
+//        if (replacement == null) return;
+//
+//        if (!vein.oreWeights().isEmpty()) {
+//            replacement = selectOre(vein.oreWeights(), random);
+//
+//            if (replacement == null) return;
+//        }
+//
+//        boolean useRare = vein.rareBlock() != null
+//            && !vein.rareBlock().equals(ResourceLocation.parse("minecraft:air"))
+//            && vein.rareBlockChance() > 0
+//            && random.nextDouble() < vein.rareBlockChance();
+//
+//        ResourceLocation blockToPlace = useRare ? vein.rareBlock() : replacement;
+//        Block block = BuiltInRegistries.BLOCK.get(blockToPlace);
+//        if (block == null) return;
+//
+//        // write directly to section storage to bypass update hooks and not cause insane TPS lag with sable
+//        //section.setBlockState(localX, localY, localZ, block.defaultBlockState(), false);
+//
+//        level.setBlock(
+//                pos,
+//                block.defaultBlockState(),
+//                Block.UPDATE_ALL
+//        );
+
         ResourceLocation replacement = vein.replaceBlocks().get(existingId);
+
         if (replacement == null) return;
 
-        if (!vein.oreWeights().isEmpty()) {
-            replacement = selectOre(vein.oreWeights(), random);
+        ResourceLocation blockToPlace = replacement;
 
-            if (replacement == null) return;
+        // Если заданы отдельные веса руд для каждой породы.
+        if (!vein.oreWeights().isEmpty()) {
+            Map<ResourceLocation, Integer> weights =
+                    vein.oreWeights().get(existingId);
+
+            // Для этой породы нет подходящих руд.
+            if (weights == null || weights.isEmpty()) return;
+
+            ResourceLocation selected = selectOre(weights, random);
+
+            if (selected == null) return;
+
+            blockToPlace = selected;
         }
 
         boolean useRare = vein.rareBlock() != null
-            && !vein.rareBlock().equals(ResourceLocation.parse("minecraft:air"))
-            && vein.rareBlockChance() > 0
-            && random.nextDouble() < vein.rareBlockChance();
+                && !vein.rareBlock().equals(ResourceLocation.parse("minecraft:air"))
+                && vein.rareBlockChance() > 0
+                && random.nextDouble() < vein.rareBlockChance();
 
-        ResourceLocation blockToPlace = useRare ? vein.rareBlock() : replacement;
+        if (useRare) {
+            blockToPlace = vein.rareBlock();
+        }
+
         Block block = BuiltInRegistries.BLOCK.get(blockToPlace);
+
         if (block == null) return;
-
-        // write directly to section storage to bypass update hooks and not cause insane TPS lag with sable
-        //section.setBlockState(localX, localY, localZ, block.defaultBlockState(), false);
-
-//        BlockState newState = block.defaultBlockState();
-//
-//        chunk.setBlockState(pos, newState, false);
 
         level.setBlock(
                 pos,

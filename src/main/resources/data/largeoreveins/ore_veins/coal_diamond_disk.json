@@ -19,8 +19,18 @@
   "density": 0.40,
   "noise": 0.25,
   "ore_weights": {
-    "minecraft:coal_ore": 85,
-    "minecraft:diamond_ore": 15
+    "minecraft:stone": {
+      "minecraft:diamond_ore": 10,
+      "minecraft:coal_ore": 90
+    },
+    "minecraft:deepslate": {
+      "minecraft:deepslate_diamond_ore": 10,
+      "minecraft:deepslate_coal_ore": 90
+    },
+    "minecraft:tuff": {
+      "minecraft:deepslate_diamond_ore": 10,
+      "minecraft:deepslate_coal_ore": 90
+    }
   },
   "min_skew": 3,
   "max_skew": 8,

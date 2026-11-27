@@ -16,8 +16,14 @@
   "density": 0.4,
   "noise": 0.4,
   "ore_weights": {
-    "minecraft:copper_ore": 65,
-    "create:zinc_ore": 35
+    "minecraft:stone": {
+      "minecraft:copper_ore": 65,
+      "create:zinc_ore": 35
+    },
+    "minecraft:deepslate": {
+      "minecraft:deepslate_copper_ore": 65,
+      "create:deepslate_zinc_ore": 35
+    }
   },
   "min_skew": 3,
   "max_skew": 6,

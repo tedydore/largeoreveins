@@ -1,0 +1,22 @@
+{
+  "id": "largeoreveins:nether_gold_cluster",
+  "dimension": "minecraft:the_nether",
+  "replace_blocks": {
+    "minecraft:netherrack": "minecraft:nether_gold_ore"
+  },
+  "maxY": 90,
+  "minY": 20,
+  "size": 20,
+  "type": "CLUSTER",
+  "default_weight": 2,
+  "enabled": true,
+  "radius": 5,
+  "height": 6,
+  "density": 0.30,
+  "noise": 0.6,
+  "ore_weights": {},
+  "min_skew": 0,
+  "max_skew": 2,
+  "min_slant": 0,
+  "max_slant": 2
+}

@@ -16,8 +16,14 @@
   "density": 0.4,
   "noise": 0.35,
   "ore_weights": {
-    "minecraft:copper_ore": 75,
-    "create_ironworks:tin_ore": 25
+    "minecraft:stone": {
+      "minecraft:copper_ore": 75,
+      "create_ironworks:tin_ore": 25
+    },
+    "minecraft:deepslate": {
+      "minecraft:deepslate_copper_ore": 75,
+      "create_ironworks:deepslate_tin_ore": 25
+    }
   },
   "min_skew": 4,
   "max_skew": 7,

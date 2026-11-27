@@ -22,7 +22,8 @@ public record OreVeinConfig(
         double density,
         double noise,
 
-        Map<ResourceLocation, Integer> oreWeights,
+        // Map<ResourceLocation, Integer> oreWeights,
+        Map<ResourceLocation, Map<ResourceLocation, Integer>> oreWeights,
         int minSkew,
         int maxSkew,
         int minSlant,

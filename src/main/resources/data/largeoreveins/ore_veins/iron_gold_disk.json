@@ -1,5 +1,5 @@
 {
-  "id": "largeoreveins:lead_gold_disk",
+  "id": "largeoreveins:iron_gold_disk",
   "dimension": "minecraft:overworld",
   "replace_blocks": {
     "minecraft:stone": "minecraft:iron_ore",
@@ -17,8 +17,18 @@
   "density": 0.4,
   "noise": 0.4,
   "ore_weights": {
-    "minecraft:iron_ore": 80,
-    "minecraft:gold_ore": 20
+    "minecraft:stone": {
+      "minecraft:iron_ore": 80,
+      "minecraft:gold_ore": 20
+    },
+    "minecraft:deepslate": {
+      "minecraft:deepslate_iron_ore": 80,
+      "minecraft:deepslate_gold_ore": 20
+    },
+    "minecraft:tuff": {
+      "minecraft:deepslate_iron_ore": 80,
+      "minecraft:deepslate_gold_ore": 20
+    }
   },
   "min_skew": 2,
   "max_skew": 4,

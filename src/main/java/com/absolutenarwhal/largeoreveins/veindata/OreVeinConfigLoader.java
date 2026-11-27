@@ -184,20 +184,49 @@ public class OreVeinConfigLoader extends SimpleJsonResourceReloadListener {
             );
         }
 
-        Map<ResourceLocation, Integer> oreWeights =
+//        Map<ResourceLocation, Integer> oreWeights =
+//                new LinkedHashMap<>();
+//
+//        if (json.has("ore_weights")) {
+//            JsonObject ores = json.getAsJsonObject("ore_weights");
+//
+//            for (Map.Entry<String, JsonElement> e : ores.entrySet()) {
+//                int weight = e.getValue().getAsInt();
+//
+//                if (weight > 0) {
+//                    oreWeights.put(
+//                            ResourceLocation.parse(e.getKey()),
+//                            weight
+//                    );
+//                }
+//            }
+//        }
+
+        Map<ResourceLocation, Map<ResourceLocation, Integer>> oreWeights =
                 new LinkedHashMap<>();
 
         if (json.has("ore_weights")) {
             JsonObject ores = json.getAsJsonObject("ore_weights");
 
             for (Map.Entry<String, JsonElement> e : ores.entrySet()) {
-                int weight = e.getValue().getAsInt();
+                ResourceLocation oreType = ResourceLocation.parse(e.getKey());
+                JsonObject oreEntries = e.getValue().getAsJsonObject();
 
-                if (weight > 0) {
-                    oreWeights.put(
-                            ResourceLocation.parse(e.getKey()),
-                            weight
-                    );
+                Map<ResourceLocation, Integer> weights = new LinkedHashMap<>();
+
+                for (Map.Entry<String, JsonElement> entry : oreEntries.entrySet()) {
+                    int weight = entry.getValue().getAsInt();
+
+                    if (weight > 0) {
+                        weights.put(
+                                ResourceLocation.parse(entry.getKey()),
+                                weight
+                        );
+                    }
+                }
+
+                if (!weights.isEmpty()) {
+                    oreWeights.put(oreType, weights);
                 }
             }
         }
