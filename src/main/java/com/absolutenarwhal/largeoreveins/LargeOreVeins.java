@@ -1,5 +1,7 @@
 package com.absolutenarwhal.largeoreveins;
 
+import com.absolutenarwhal.largeoreveins.registry.ModBlocks;
+import com.absolutenarwhal.largeoreveins.registry.items.ModItems;
 import com.absolutenarwhal.largeoreveins.veindata.OreVeinConfigLoader;
 import com.absolutenarwhal.largeoreveins.worldgen.OreVeinGenerator;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -32,6 +34,9 @@ public class LargeOreVeins {
         NeoForge.EVENT_BUS.register(this);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+
+        ModItems.register(modEventBus);
+        ModBlocks.register(modEventBus);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

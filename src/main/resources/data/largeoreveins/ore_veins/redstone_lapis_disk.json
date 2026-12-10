@@ -33,5 +33,6 @@
   "min_skew": 2,
   "max_skew": 4,
   "min_slant": 1,
-  "max_slant": 3
+  "max_slant": 3,
+  "gravel_type": "largeoreveins:gravel_redstone_ore"
 }

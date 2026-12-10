@@ -41,6 +41,12 @@ public class OreVeinGenerator {
         if (!(event.getChunk() instanceof LevelChunk)) return;
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
+        // Only generate veins in chunks that are being created for the first
+        // time. Chunks loaded from disk are left untouched, so veins baked by
+        // an older world or version are never re-rolled, overwritten or
+        // doubled up.
+        if (!event.isNewChunk()) return;
+
         ResourceLocation dimension = level.dimension().location();
         ChunkPos pos = event.getChunk().getPos();
 
@@ -118,7 +124,7 @@ public class OreVeinGenerator {
                 );
 
                 Random random = seededRandom(level.getSeed(), nearbyPos.x, nearbyPos.z, dimension);
-                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, veinSeed, level);
+                VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, veinSeed);
                 anyPlaced = true;
             }
         }
@@ -127,24 +133,6 @@ public class OreVeinGenerator {
             PLACED_CHUNKS.computeIfAbsent(dimension, k -> new HashSet<>()).add(pos.toLong());
         }
     }
-
-//    private static void rollChunkIfNeeded(ChunkPos pos, ResourceLocation dimension, ServerLevel level, List<OreVeinConfig> candidates, Holder<Biome> biome) {
-//        if (!ROLLED_CHUNKS.computeIfAbsent(dimension, k -> new HashSet<>()).add(pos.toLong())) return;
-//
-//        Random random = seededRandom(level.getSeed(), pos.x, pos.z, dimension);
-//        if (random.nextInt(Config.CHUNKS_PER_VEIN.getAsInt()) != 0) return;
-//
-//        OreVeinConfig selected = selectWeighted(candidates, random, biome, level);
-//        if (selected == null) return;
-//
-//        int x = pos.getMinBlockX() + random.nextInt(16);
-//        int z = pos.getMinBlockZ() + random.nextInt(16);
-//        int y = selected.minY() + random.nextInt(Math.max(1, selected.maxY() - selected.minY()));
-//
-//        VEIN_ORIGINS
-//            .computeIfAbsent(dimension, k -> new HashMap<>())
-//            .put(pos.toLong(), new VeinOrigin(selected.id(), new BlockPos(x, y, z)));
-//    }
 
     private static void rollChunkIfNeeded(
             ChunkPos pos,

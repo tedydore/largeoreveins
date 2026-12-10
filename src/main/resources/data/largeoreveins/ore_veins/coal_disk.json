@@ -24,5 +24,6 @@
   "min_skew": 1,
   "max_skew": 8,
   "min_slant": 0,
-  "max_slant": 2
+  "max_slant": 2,
+  "gravel_type": "largeoreveins:gravel_coal_ore"
 }

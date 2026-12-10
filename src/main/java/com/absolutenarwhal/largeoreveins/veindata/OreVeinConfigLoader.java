@@ -184,24 +184,6 @@ public class OreVeinConfigLoader extends SimpleJsonResourceReloadListener {
             );
         }
 
-//        Map<ResourceLocation, Integer> oreWeights =
-//                new LinkedHashMap<>();
-//
-//        if (json.has("ore_weights")) {
-//            JsonObject ores = json.getAsJsonObject("ore_weights");
-//
-//            for (Map.Entry<String, JsonElement> e : ores.entrySet()) {
-//                int weight = e.getValue().getAsInt();
-//
-//                if (weight > 0) {
-//                    oreWeights.put(
-//                            ResourceLocation.parse(e.getKey()),
-//                            weight
-//                    );
-//                }
-//            }
-//        }
-
         Map<ResourceLocation, Map<ResourceLocation, Integer>> oreWeights =
                 new LinkedHashMap<>();
 
@@ -231,13 +213,18 @@ public class OreVeinConfigLoader extends SimpleJsonResourceReloadListener {
             }
         }
 
+        ResourceLocation gravelType = ResourceLocation.parse(
+                json.get("gravel_type").getAsString()
+        );
+
         return new OreVeinConfig(
             id, dimension, replaceBlocks,
             rareBlock, rareBlockChance,
             maxY, minY, size, type,
             defaultWeight, biomeWeights, enabled,
             radius, height, density, noise, oreWeights,
-            minSkew, maxSkew, minSlant, maxSlant
+            minSkew, maxSkew, minSlant, maxSlant,
+            gravelType
         );
     }
 }

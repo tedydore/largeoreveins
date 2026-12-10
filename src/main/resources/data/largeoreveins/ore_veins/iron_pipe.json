@@ -20,5 +20,6 @@
   "min_skew": 2,
   "max_skew": 8,
   "min_slant": 2,
-  "max_slant": 10
+  "max_slant": 10,
+  "gravel_type": "largeoreveins:gravel_iron_ore"
 }

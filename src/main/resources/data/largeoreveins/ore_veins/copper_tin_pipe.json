@@ -28,5 +28,6 @@
   "min_skew": 4,
   "max_skew": 7,
   "min_slant": 3,
-  "max_slant": 8
+  "max_slant": 8,
+  "gravel_type": "largeoreveins:gravel_copper_ore"
 }

@@ -27,5 +27,7 @@ public record OreVeinConfig(
         int minSkew,
         int maxSkew,
         int minSlant,
-        int maxSlant
+        int maxSlant,
+
+        ResourceLocation gravelType
 ) {}

@@ -4,136 +4,97 @@ import com.absolutenarwhal.largeoreveins.veindata.OreVeinConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
 public class VeinPlacer {
-    public static void placeInChunk(OreVeinConfig vein, BlockPos origin, LevelChunk chunk, Random random, long seed, ServerLevel level) {
+
+    private static final ResourceLocation AIR = ResourceLocation.parse("minecraft:air");
+
+    // Reused for deterministic per-block ore selection. Placement only ever runs
+    // on the server thread, so a single shared instance is safe and avoids
+    // allocating a Random for every single block that is placed.
+    private static final Random ORE_RANDOM = new Random();
+
+    public static void placeInChunk(OreVeinConfig vein, BlockPos origin, LevelChunk chunk, Random random, long seed) {
         switch (vein.type()) {
-            //case VEIN  -> placeVein(vein, origin, chunk, random);
-            //case BLOB  -> placeBlob(vein, origin, chunk, random, vein.size());
-            //case PLATE -> placePlate(vein, origin, chunk, random);
-
-            case CLUSTER -> placeCluster(vein, origin, chunk, random, seed, level);
-            case DISK -> placeDisk(vein, origin, chunk, random, seed, level);
-            case PIPE -> placePipe(vein, origin, chunk, random, seed, level);
+            case CLUSTER -> placeCluster(vein, origin, chunk, random, seed);
+            case DISK -> placeDisk(vein, origin, chunk, random, seed);
+            case PIPE -> placePipe(vein, origin, chunk, random, seed);
         }
     }
 
-    private static void placeVein(OreVeinConfig vein, BlockPos origin, LevelChunk chunk, Random random, ServerLevel level) {
-        int branches = vein.size() / 2;
-        int blobSize = vein.size() / 3;
-
-        BlockPos current = origin;
-        for (int b = 0; b < branches; b++) {
-            placeBlob(vein, current, chunk, random, blobSize, level);
-            current = current.offset(
-                random.nextInt(blobSize) - blobSize / 2,
-                random.nextInt(3) - 1,
-                random.nextInt(blobSize) - blobSize / 2
-            );
-        }
-    }
-
-    private static void placeBlob(OreVeinConfig vein, BlockPos origin, LevelChunk chunk, Random random, int size, ServerLevel level) {
-        float radius = size / 2.0f;
-        for (int dx = -(int) radius; dx <= (int) radius; dx++) {
-            for (int dy = -(int) radius; dy <= (int) radius; dy++) {
-                for (int dz = -(int) radius; dz <= (int) radius; dz++) {
-                    float dist = (dx * dx) / (radius * radius)
-                        + (dy * dy) / (radius * 0.75f * radius * 0.75f)
-                        + (dz * dz) / (radius * radius);
-                    if (dist > 1.0f) continue;
-                    float chance = 1.0f - (dist * 0.8f);
-                    if (random.nextFloat() > chance) continue;
-                    tryPlace(vein, origin.offset(dx, dy, dz), chunk, random, level);
-                }
-            }
-        }
-    }
-
-    private static void placePlate(OreVeinConfig vein, BlockPos origin, LevelChunk chunk, Random random, ServerLevel level) {
-        float radius = vein.size() / 2.0f;
-        int thickness = 1 + random.nextInt(3);
-        for (int dx = -(int) radius; dx <= (int) radius; dx++) {
-            for (int dz = -(int) radius; dz <= (int) radius; dz++) {
-                float dist = (dx * dx + dz * dz) / (radius * radius);
-                if (dist > 1.0f) continue;
-                if (random.nextFloat() > 1.0f - (dist * 0.6f)) continue;
-                for (int dy = 0; dy < thickness; dy++) {
-                    if (dy > 0 && random.nextFloat() > 0.7f) continue;
-                    tryPlace(vein, origin.offset(dx, dy, dz), chunk, random, level);
-                }
-            }
-        }
-    }
-
-    private record MetaBall(
-            double x, double y, double z,
-            double radius
-    ) {}
+    private record MetaBall(double x, double y, double z, double radius) {}
 
     private static void placeCluster(
             OreVeinConfig vein,
             BlockPos origin,
             LevelChunk chunk,
             Random random,
-            long seed,
-            ServerLevel level
+            long seed
     ) {
-        //Random random = new Random(seed);
-
         int size = vein.size();
         int count = Math.max(2, size / 2);
 
-        List<MetaBall> balls = new ArrayList<>();
+        List<MetaBall> balls = new ArrayList<>(count);
 
-        // Creating overlaping metaballs
+        // Overlapping metaballs defining the cluster shape.
         for (int i = 0; i < count; i++) {
             double x = (random.nextDouble() - 0.5) * size;
             double y = (random.nextDouble() - 0.5) * size * 0.6;
             double z = (random.nextDouble() - 0.5) * size;
 
-            double radius = size * (
-                    0.15 + random.nextDouble() * 0.15
-            );
+            double radius = size * (0.15 + random.nextDouble() * 0.15);
 
             balls.add(new MetaBall(x, y, z, radius));
         }
 
         int extent = size;
+        ChunkPos cp = chunk.getPos();
 
-        for (int dx = -extent; dx <= extent; dx++) {
-            for (int dy = -extent; dy <= extent; dy++) {
-                for (int dz = -extent; dz <= extent; dz++) {
+        // Only iterate the part of the vein volume that can land inside this
+        // chunk (and inside the vein's Y range). Everything outside would be
+        // discarded by the old bounds checks anyway.
+        int dxMin = Math.max(-extent, cp.getMinBlockX() - origin.getX());
+        int dxMax = Math.min(extent, cp.getMaxBlockX() - origin.getX());
+        int dyMin = Math.max(-extent, vein.minY() - origin.getY());
+        int dyMax = Math.min(extent, vein.maxY() - origin.getY());
+        int dzMin = Math.max(-extent, cp.getMinBlockZ() - origin.getZ());
+        int dzMax = Math.min(extent, cp.getMaxBlockZ() - origin.getZ());
 
+        // shapeNoise is in [0,1], so any field below this can never pass the
+        // real threshold test and can be skipped without evaluating noise.
+        double minThreshold = 2.2 - vein.noise() * 1.5;
+
+        for (int dx = dxMin; dx <= dxMax; dx++) {
+            for (int dy = dyMin; dy <= dyMax; dy++) {
+                for (int dz = dzMin; dz <= dzMax; dz++) {
                     double field = 0;
-
                     for (MetaBall ball : balls) {
                         double x = dx - ball.x();
                         double y = dy - ball.y();
                         double z = dz - ball.z();
-
-                        double distSq =
-                                x * x + y * y + z * z;
-
-                        field += ball.radius() * ball.radius()
-                                / (distSq + 1.0);
+                        double distSq = x * x + y * y + z * z;
+                        field += ball.radius() * ball.radius() / (distSq + 1.0);
                     }
+
+                    if (field < minThreshold) continue;
 
                     BlockPos pos = origin.offset(dx, dy, dz);
 
-                    // Edge noise
+                    // Cheap test first: if the existing block is not one this
+                    // vein replaces, no amount of noise can make it placeable.
+                    ResourceLocation existingId = existingReplaceableId(vein, pos, chunk);
+                    if (existingId == null) continue;
+
                     double shapeNoise = VeinNoise.fractal(
                             pos.getX() * 0.10,
                             pos.getY() * 0.10,
@@ -145,11 +106,8 @@ public class VeinPlacer {
                     double threshold = 2.2
                             + (shapeNoise - 0.5) * vein.noise() * 3.0;
 
-                    if (field < threshold) {
-                        continue;
-                    }
+                    if (field < threshold) continue;
 
-                    // Central noise
                     double densityNoise = VeinNoise.fractal(
                             pos.getX() * 0.16,
                             pos.getY() * 0.16,
@@ -158,8 +116,7 @@ public class VeinPlacer {
                             3
                     );
 
-                    double chance = vein.density()
-                            * (0.5 + densityNoise);
+                    double chance = vein.density() * (0.5 + densityNoise);
 
                     if (VeinNoise.blockRandom(
                             pos.getX(), pos.getY(), pos.getZ(),
@@ -168,11 +125,15 @@ public class VeinPlacer {
                         continue;
                     }
 
-                    tryPlace(vein, pos, chunk, new Random(
+                    place(
+                            vein,
+                            pos,
+                            chunk,
+                            existingId,
                             VeinNoise.hashForBlock(
                                     pos.getX(), pos.getY(), pos.getZ(), seed
-                            )),
-                            level);
+                            )
+                    );
                 }
             }
         }
@@ -183,27 +144,23 @@ public class VeinPlacer {
             BlockPos origin,
             LevelChunk chunk,
             Random angleRandom,
-            long seed,
-            ServerLevel level
+            long seed
     ) {
         int radius = vein.radius();
         int height = vein.height();
         int halfHeight = height / 2;
 
-        // Детерминированные случайные углы для всей жилы
-        //Random angleRandom = new Random(seed ^ 0x5DEECE66DL);
-
-        // Наклон диска: максимум около 30 градусов
+        // Disk tilt: at most ~35 degrees.
         double maxTilt = Math.toRadians(35.0);
         double pitch = (angleRandom.nextDouble() * 2.0 - 1.0) * maxTilt;
         double yaw = angleRandom.nextDouble() * Math.PI * 2.0;
 
-        // Вектор нормали к плоскости диска
+        // Normal vector of the disk plane.
         double nx = Math.sin(pitch) * Math.cos(yaw);
         double ny = Math.cos(pitch);
         double nz = Math.sin(pitch) * Math.sin(yaw);
 
-        // Ортонормированный базис в плоскости диска
+        // Orthonormal basis inside the disk plane.
         double ux = Math.cos(yaw);
         double uy = 0.0;
         double uz = -Math.sin(yaw);
@@ -217,16 +174,39 @@ public class VeinPlacer {
                 radius * Math.sin(maxTilt) + halfHeight
         ) + 1;
 
-        for (int dx = -extent; dx <= extent; dx++) {
-            for (int dz = -extent; dz <= extent; dz++) {
-                for (int dy = -verticalExtent; dy <= verticalExtent; dy++) {
+        ChunkPos cp = chunk.getPos();
 
-                    BlockPos pos = origin.offset(dx, dy, dz);
+        int dxMin = Math.max(-extent, cp.getMinBlockX() - origin.getX());
+        int dxMax = Math.min(extent, cp.getMaxBlockX() - origin.getX());
+        int dyMin = Math.max(-verticalExtent, vein.minY() - origin.getY());
+        int dyMax = Math.min(verticalExtent, vein.maxY() - origin.getY());
+        int dzMin = Math.max(-extent, cp.getMinBlockZ() - origin.getZ());
+        int dzMax = Math.min(extent, cp.getMaxBlockZ() - origin.getZ());
 
-                    // Проекция точки на локальные оси диска
+        // Upper bounds for the noise-driven radius and thickness, used to reject
+        // candidates before any noise is evaluated.
+        double maxShapeRadius = radius * (1.0 + 0.5 * vein.noise());
+        double maxHalfHeight = halfHeight * 1.2;
+
+        for (int dx = dxMin; dx <= dxMax; dx++) {
+            for (int dz = dzMin; dz <= dzMax; dz++) {
+                for (int dy = dyMin; dy <= dyMax; dy++) {
+
+                    // Projection of the point onto the disk's local axes.
                     double u = dx * ux + dy * uy + dz * uz;
                     double v = dx * vx + dy * vy + dz * vz;
                     double w = dx * nx + dy * ny + dz * nz;
+
+                    if (Math.abs(w) > maxHalfHeight) continue;
+
+                    double dist = Math.sqrt(u * u + v * v);
+
+                    if (dist > maxShapeRadius) continue;
+
+                    BlockPos pos = origin.offset(dx, dy, dz);
+
+                    ResourceLocation existingId = existingReplaceableId(vein, pos, chunk);
+                    if (existingId == null) continue;
 
                     double noise = VeinNoise.fractal(
                             pos.getX() * 0.08,
@@ -239,13 +219,9 @@ public class VeinPlacer {
                     double shapeRadius = radius
                             * (1.0 + (noise - 0.5) * vein.noise());
 
-                    double dist = Math.sqrt(u * u + v * v);
+                    if (dist > shapeRadius) continue;
 
-                    if (dist > shapeRadius) {
-                        continue;
-                    }
-
-                    // Неравномерная толщина
+                    // Uneven thickness.
                     double thicknessNoise = VeinNoise.noise(
                             pos.getX() * 0.15,
                             pos.getY() * 0.08,
@@ -256,9 +232,7 @@ public class VeinPlacer {
                     double localHalfHeight =
                             halfHeight * (0.8 + thicknessNoise * 0.4);
 
-                    if (Math.abs(w) > localHalfHeight) {
-                        continue;
-                    }
+                    if (Math.abs(w) > localHalfHeight) continue;
 
                     double densityNoise = VeinNoise.fractal(
                             pos.getX() * 0.16,
@@ -268,8 +242,7 @@ public class VeinPlacer {
                             3
                     );
 
-                    double chance = vein.density()
-                            * (0.5 + densityNoise);
+                    double chance = vein.density() * (0.5 + densityNoise);
 
                     if (VeinNoise.blockRandom(
                             pos.getX(), pos.getY(), pos.getZ(),
@@ -278,14 +251,14 @@ public class VeinPlacer {
                         continue;
                     }
 
-                    tryPlace(
+                    place(
                             vein,
                             pos,
                             chunk,
-                            new Random(VeinNoise.hashForBlock(
+                            existingId,
+                            VeinNoise.hashForBlock(
                                     pos.getX(), pos.getY(), pos.getZ(), seed
-                            )),
-                            level
+                            )
                     );
                 }
             }
@@ -297,11 +270,8 @@ public class VeinPlacer {
             BlockPos origin,
             LevelChunk chunk,
             Random random,
-            long seed,
-            ServerLevel level
+            long seed
     ) {
-        //Random random = new Random(seed);
-
         int height = Math.max(1, vein.height());
         int radius = vein.radius();
 
@@ -315,31 +285,38 @@ public class VeinPlacer {
                 Math.max(1, vein.maxSlant() - vein.minSlant() + 1)
         );
 
-        // Направление смещения по горизонтали.
+        // Horizontal offset direction.
         double angle = random.nextDouble() * Math.PI * 2.0;
         double dirX = Math.cos(angle);
         double dirZ = Math.sin(angle);
 
         int sign = random.nextBoolean() ? 1 : -1;
 
-        // Максимальный наклон оси трубы относительно вертикали.
+        // Maximum tilt of the pipe axis from vertical.
         double maxTiltDegrees = 60.0;
         double tilt = Math.toRadians(
                 random.nextDouble() * maxTiltDegrees
         );
 
-        // Горизонтальное смещение на один блок вертикальной высоты.
+        // Horizontal offset per block of vertical height.
         double tiltX = Math.sin(tilt) * dirX;
         double tiltZ = Math.sin(tilt) * dirZ;
 
-        // Запас для обхода всей наклонённой жилы.
         int tiltOffset = (int) Math.ceil(height * Math.sin(tilt));
         int horizontalExtent = radius + skew + tiltOffset + 2;
 
-        for (int dy = -height; dy <= height; dy++) {
+        ChunkPos cp = chunk.getPos();
+
+        int dyMin = Math.max(-height, vein.minY() - origin.getY());
+        int dyMax = Math.min(height, vein.maxY() - origin.getY());
+
+        // Edge noise can grow the radius by at most this much.
+        double maxEdge = vein.noise() * 2.0;
+
+        for (int dy = dyMin; dy <= dyMax; dy++) {
             double yScaled = (double) dy / height;
 
-            // Смещаем ось трубы в зависимости от высоты.
+            // Shift the pipe axis depending on height.
             double axisX = dy * tiltX + skew * dirX * yScaled;
             double axisZ = dy * tiltZ + skew * dirZ * yScaled;
 
@@ -347,7 +324,7 @@ public class VeinPlacer {
 
             double currentRadius = radius - slant * yFactor;
 
-            // Сужение концов трубы.
+            // Taper the ends of the pipe.
             int taperStart = height - 3 * radius;
 
             if (Math.abs(dy) > taperStart) {
@@ -360,29 +337,47 @@ public class VeinPlacer {
                 currentRadius *= factor;
             }
 
-            // Срезаем радиус ниже нуля, если slant велик.
             currentRadius = Math.max(0.0, currentRadius);
+
+            double maxRadius = currentRadius + maxEdge;
+            if (maxRadius <= 0.0) continue;
+            double maxRadiusSq = maxRadius * maxRadius;
 
             int centerX = (int) Math.round(axisX);
             int centerZ = (int) Math.round(axisZ);
 
-            for (int dx = -horizontalExtent;
-                 dx <= horizontalExtent;
-                 dx++) {
+            int dxMin = Math.max(
+                    -horizontalExtent,
+                    cp.getMinBlockX() - origin.getX() - centerX
+            );
+            int dxMax = Math.min(
+                    horizontalExtent,
+                    cp.getMaxBlockX() - origin.getX() - centerX
+            );
+            int dzMin = Math.max(
+                    -horizontalExtent,
+                    cp.getMinBlockZ() - origin.getZ() - centerZ
+            );
+            int dzMax = Math.min(
+                    horizontalExtent,
+                    cp.getMaxBlockZ() - origin.getZ() - centerZ
+            );
 
-                for (int dz = -horizontalExtent;
-                     dz <= horizontalExtent;
-                     dz++) {
+            for (int dx = dxMin; dx <= dxMax; dx++) {
+                for (int dz = dzMin; dz <= dzMax; dz++) {
 
-                    // Координаты относительно текущего центра сечения.
+                    // Coordinates relative to the current cross-section centre.
                     double localX = dx - (axisX - centerX);
                     double localZ = dz - (axisZ - centerZ);
 
-                    BlockPos pos = origin.offset(
-                            centerX + dx,
-                            dy,
-                            centerZ + dz
-                    );
+                    if (localX * localX + localZ * localZ >= maxRadiusSq) {
+                        continue;
+                    }
+
+                    BlockPos pos = origin.offset(centerX + dx, dy, centerZ + dz);
+
+                    ResourceLocation existingId = existingReplaceableId(vein, pos, chunk);
+                    if (existingId == null) continue;
 
                     double edgeNoise = (
                             VeinNoise.fractal(
@@ -410,8 +405,7 @@ public class VeinPlacer {
                             3
                     );
 
-                    double chance = vein.density()
-                            * (0.5 + densityNoise);
+                    double chance = vein.density() * (0.5 + densityNoise);
 
                     if (VeinNoise.blockRandom(
                             pos.getX(),
@@ -422,33 +416,33 @@ public class VeinPlacer {
                         continue;
                     }
 
-                    tryPlace(
+                    place(
                             vein,
                             pos,
                             chunk,
-                            new Random(VeinNoise.hashForBlock(
-                                    pos.getX(),
-                                    pos.getY(),
-                                    pos.getZ(),
-                                    seed
-                            )),
-                            level
+                            existingId,
+                            VeinNoise.hashForBlock(
+                                    pos.getX(), pos.getY(), pos.getZ(), seed
+                            )
                     );
                 }
             }
         }
     }
 
-    private static void tryPlace(OreVeinConfig vein, BlockPos pos, LevelChunk chunk, Random random, ServerLevel level) {
-        if (pos.getY() < vein.minY() || pos.getY() > vein.maxY()) return;
-
-        ChunkPos chunkPos = chunk.getPos();
-        if (pos.getX() < chunkPos.getMinBlockX() || pos.getX() > chunkPos.getMaxBlockX()) return;
-        if (pos.getZ() < chunkPos.getMinBlockZ() || pos.getZ() > chunkPos.getMaxBlockZ()) return;
-
-        // get the chunk section for this Y position
+    /**
+     * Returns the id of the block already present at {@code pos} if the vein is
+     * able to replace it, or {@code null} otherwise. The position is assumed to
+     * already be inside the chunk and inside the vein's Y range.
+     */
+    private static ResourceLocation existingReplaceableId(
+            OreVeinConfig vein,
+            BlockPos pos,
+            LevelChunk chunk
+    ) {
         int sectionIndex = chunk.getSectionIndex(pos.getY());
-        if (sectionIndex < 0 || sectionIndex >= chunk.getSectionsCount()) return;
+        if (sectionIndex < 0 || sectionIndex >= chunk.getSectionsCount()) return null;
+
         LevelChunkSection section = chunk.getSection(sectionIndex);
 
         int localX = pos.getX() & 15;
@@ -458,52 +452,29 @@ public class VeinPlacer {
         BlockState existing = section.getBlockState(localX, localY, localZ);
         ResourceLocation existingId = BuiltInRegistries.BLOCK.getKey(existing.getBlock());
 
-//        ResourceLocation replacement = vein.replaceBlocks().get(existingId);
-//        if (replacement == null) return;
+        return vein.replaceBlocks().containsKey(existingId) ? existingId : null;
+    }
 
+    private static void place(
+            OreVeinConfig vein,
+            BlockPos pos,
+            LevelChunk chunk,
+            ResourceLocation existingId,
+            long blockSeed
+    ) {
+        ResourceLocation blockToPlace = vein.replaceBlocks().get(existingId);
 
-//        ResourceLocation replacement = vein.replaceBlocks().get(existingId);
-//        if (replacement == null) return;
-//
-//        if (!vein.oreWeights().isEmpty()) {
-//            replacement = selectOre(vein.oreWeights(), random);
-//
-//            if (replacement == null) return;
-//        }
-//
-//        boolean useRare = vein.rareBlock() != null
-//            && !vein.rareBlock().equals(ResourceLocation.parse("minecraft:air"))
-//            && vein.rareBlockChance() > 0
-//            && random.nextDouble() < vein.rareBlockChance();
-//
-//        ResourceLocation blockToPlace = useRare ? vein.rareBlock() : replacement;
-//        Block block = BuiltInRegistries.BLOCK.get(blockToPlace);
-//        if (block == null) return;
-//
-//        // write directly to section storage to bypass update hooks and not cause insane TPS lag with sable
-//        //section.setBlockState(localX, localY, localZ, block.defaultBlockState(), false);
-//
-//        level.setBlock(
-//                pos,
-//                block.defaultBlockState(),
-//                Block.UPDATE_ALL
-//        );
+        ORE_RANDOM.setSeed(blockSeed);
 
-        ResourceLocation replacement = vein.replaceBlocks().get(existingId);
-
-        if (replacement == null) return;
-
-        ResourceLocation blockToPlace = replacement;
-
-        // Если заданы отдельные веса руд для каждой породы.
+        // If separate ore weights are configured per host rock.
         if (!vein.oreWeights().isEmpty()) {
             Map<ResourceLocation, Integer> weights =
                     vein.oreWeights().get(existingId);
 
-            // Для этой породы нет подходящих руд.
+            // No suitable ores for this host rock.
             if (weights == null || weights.isEmpty()) return;
 
-            ResourceLocation selected = selectOre(weights, random);
+            ResourceLocation selected = selectOre(weights, ORE_RANDOM);
 
             if (selected == null) return;
 
@@ -511,9 +482,9 @@ public class VeinPlacer {
         }
 
         boolean useRare = vein.rareBlock() != null
-                && !vein.rareBlock().equals(ResourceLocation.parse("minecraft:air"))
+                && !vein.rareBlock().equals(AIR)
                 && vein.rareBlockChance() > 0
-                && random.nextDouble() < vein.rareBlockChance();
+                && ORE_RANDOM.nextDouble() < vein.rareBlockChance();
 
         if (useRare) {
             blockToPlace = vein.rareBlock();
@@ -523,10 +494,17 @@ public class VeinPlacer {
 
         if (block == null) return;
 
-        level.setBlock(
-                pos,
+        int sectionIndex = chunk.getSectionIndex(pos.getY());
+        if (sectionIndex < 0 || sectionIndex >= chunk.getSectionsCount()) return;
+
+        LevelChunkSection section = chunk.getSection(sectionIndex);
+
+        section.setBlockState(
+                pos.getX() & 15,
+                pos.getY() & 15,
+                pos.getZ() & 15,
                 block.defaultBlockState(),
-                Block.UPDATE_ALL
+                false
         );
     }
 

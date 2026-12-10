@@ -28,5 +28,6 @@
   "min_skew": 3,
   "max_skew": 6,
   "min_slant": 5,
-  "max_slant": 8
+  "max_slant": 8,
+  "gravel_type": "largeoreveins:gravel_zinc_ore"
 }

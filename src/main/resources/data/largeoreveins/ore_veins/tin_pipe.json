@@ -19,5 +19,6 @@
   "min_skew": 2,
   "max_skew": 6,
   "min_slant": 4,
-  "max_slant": 7
+  "max_slant": 7,
+  "gravel_type": "largeoreveins:gravel_tin_ore"
 }
