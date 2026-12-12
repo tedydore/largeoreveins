@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "largeoreveins:blocks/gravel_platinum_ore",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "largeoreveins:gravel_platinum_ore",
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        { "enchantments": "minecraft:silk_touch", "levels": { "min": 1 } }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:tag",
+              "name": "c:raw_materials/platinum",
+              "expand": true,
+              "conditions": [
+                {
+                  "condition": "minecraft:table_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "chances": [0.1, 0.14285715, 0.25, 0.5]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@
   "type": "DISK",
   "default_weight": 6,
   "enabled": true,
-  "radius": 14,
+  "radius": 8,
   "height": 7,
   "density": 0.4,
   "noise": 0.35,

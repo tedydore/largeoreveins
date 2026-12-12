@@ -12,7 +12,7 @@
   "default_weight": 5,
   "enabled": true,
   "radius": 10,
-  "height": 7,
+  "height": 15,
   "density": 0.5,
   "noise": 0.7,
   "ore_weights": {},

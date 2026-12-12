@@ -1,0 +1,14 @@
+{
+  "block.largeoreveins.gravel_iron_ore": "Железистый гравий",
+  "block.largeoreveins.gravel_copper_ore": "Медный гравий",
+  "block.largeoreveins.gravel_gold_ore": "Золотой гравий",
+  "block.largeoreveins.gravel_zinc_ore": "Цинковый гравий",
+  "block.largeoreveins.gravel_tin_ore": "Оловянный гравий",
+  "block.largeoreveins.gravel_lead_ore": "Свинцовый гравий",
+  "block.largeoreveins.gravel_platinum_ore": "Платиновый гравий",
+  "block.largeoreveins.gravel_coal_ore": "Угольный гравий",
+  "block.largeoreveins.gravel_diamond_ore": "Алмазный гравий",
+  "block.largeoreveins.gravel_emerald_ore": "Изумрудный гравий",
+  "block.largeoreveins.gravel_redstone_ore": "Краснокаменный гравий",
+  "block.largeoreveins.gravel_lapis_ore": "Лазуритовый гравий"
+}

@@ -125,6 +125,7 @@ public class OreVeinGenerator {
 
                 Random random = seededRandom(level.getSeed(), nearbyPos.x, nearbyPos.z, dimension);
                 VeinPlacer.placeInChunk(vein, origin.origin(), chunk, random, veinSeed);
+                SurfaceGravelPlacer.placeInChunk(level, chunk, vein, origin.origin(), veinSeed);
                 anyPlaced = true;
             }
         }

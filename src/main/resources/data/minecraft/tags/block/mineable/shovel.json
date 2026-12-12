@@ -1,0 +1,16 @@
+{
+  "values": [
+    "largeoreveins:gravel_iron_ore",
+    "largeoreveins:gravel_copper_ore",
+    "largeoreveins:gravel_gold_ore",
+    "largeoreveins:gravel_zinc_ore",
+    "largeoreveins:gravel_tin_ore",
+    "largeoreveins:gravel_lead_ore",
+    "largeoreveins:gravel_platinum_ore",
+    "largeoreveins:gravel_coal_ore",
+    "largeoreveins:gravel_diamond_ore",
+    "largeoreveins:gravel_emerald_ore",
+    "largeoreveins:gravel_redstone_ore",
+    "largeoreveins:gravel_lapis_ore"
+  ]
+}

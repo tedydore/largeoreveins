@@ -21,5 +21,6 @@
   "min_skew": 3,
   "max_skew": 8,
   "min_slant": 1,
-  "max_slant": 2
+  "max_slant": 2,
+  "gravel_type": "largeoreveins:gravel_emerald_ore"
 }

@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -213,9 +214,31 @@ public class OreVeinConfigLoader extends SimpleJsonResourceReloadListener {
             }
         }
 
-        ResourceLocation gravelType = ResourceLocation.parse(
-                json.get("gravel_type").getAsString()
-        );
+        // gravel_type is optional. A missing or invalid value must not prevent
+        // the whole vein config from loading.
+        ResourceLocation gravelType = null;
+        if (json.has("gravel_type") && !json.get("gravel_type").isJsonNull()) {
+            String rawGravelType = json.get("gravel_type").getAsString();
+
+            if (!rawGravelType.isBlank()) {
+                gravelType = ResourceLocation.tryParse(rawGravelType);
+
+                if (gravelType == null) {
+                    LargeOreVeins.LOGGER.warn(
+                            "Invalid gravel_type '{}' in vein {}",
+                            rawGravelType,
+                            id
+                    );
+                } else if (!BuiltInRegistries.BLOCK.containsKey(gravelType)) {
+                    LargeOreVeins.LOGGER.warn(
+                            "Unknown gravel block '{}' in vein {}",
+                            gravelType,
+                            id
+                    );
+                    gravelType = null;
+                }
+            }
+        }
 
         return new OreVeinConfig(
             id, dimension, replaceBlocks,

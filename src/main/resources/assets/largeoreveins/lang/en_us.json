@@ -23,5 +23,18 @@
   "biome_tag.c.is_swamp": "Swamp Biomes",
   "biome_tag.c.is_mountain": "Mountain Biomes",
   "biome_tag.c.is_desert": "Desert Biomes",
-  "biome_tag.c.is_jungle": "Jungle Biomes"
+  "biome_tag.c.is_jungle": "Jungle Biomes",
+
+  "block.largeoreveins.gravel_iron_ore": "Iron Ore Gravel",
+  "block.largeoreveins.gravel_copper_ore": "Copper Ore Gravel",
+  "block.largeoreveins.gravel_gold_ore": "Gold Ore Gravel",
+  "block.largeoreveins.gravel_zinc_ore": "Zinc Ore Gravel",
+  "block.largeoreveins.gravel_tin_ore": "Tin Ore Gravel",
+  "block.largeoreveins.gravel_lead_ore": "Lead Ore Gravel",
+  "block.largeoreveins.gravel_platinum_ore": "Platinum Ore Gravel",
+  "block.largeoreveins.gravel_coal_ore": "Coal Ore Gravel",
+  "block.largeoreveins.gravel_diamond_ore": "Diamond Ore Gravel",
+  "block.largeoreveins.gravel_emerald_ore": "Emerald Ore Gravel",
+  "block.largeoreveins.gravel_redstone_ore": "Redstone Ore Gravel",
+  "block.largeoreveins.gravel_lapis_ore": "Lapis Ore Gravel"
 }
