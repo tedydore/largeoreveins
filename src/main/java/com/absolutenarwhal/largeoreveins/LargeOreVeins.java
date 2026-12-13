@@ -4,7 +4,9 @@ import com.absolutenarwhal.largeoreveins.registry.ModBlocks;
 import com.absolutenarwhal.largeoreveins.registry.items.ModItems;
 import com.absolutenarwhal.largeoreveins.veindata.OreVeinConfigLoader;
 import com.absolutenarwhal.largeoreveins.worldgen.OreVeinGenerator;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -30,6 +32,7 @@ public class LargeOreVeins {
 
     public LargeOreVeins(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::addCreativeTabContents);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -41,6 +44,25 @@ public class LargeOreVeins {
 
     private void commonSetup(FMLCommonSetupEvent event) {
 
+    }
+
+    private void addCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
+        if (!event.getTabKey().equals(CreativeModeTabs.NATURAL_BLOCKS)) {
+            return;
+        }
+
+        event.accept(ModBlocks.GRAVEL_IRON_ORE.get());
+        event.accept(ModBlocks.GRAVEL_COPPER_ORE.get());
+        event.accept(ModBlocks.GRAVEL_GOLD_ORE.get());
+        event.accept(ModBlocks.GRAVEL_ZINC_ORE.get());
+        event.accept(ModBlocks.GRAVEL_TIN_ORE.get());
+        event.accept(ModBlocks.GRAVEL_LEAD_ORE.get());
+        event.accept(ModBlocks.GRAVEL_PLATINUM_ORE.get());
+        event.accept(ModBlocks.GRAVEL_COAL_ORE.get());
+        event.accept(ModBlocks.GRAVEL_DIAMOND_ORE.get());
+        event.accept(ModBlocks.GRAVEL_EMERALD_ORE.get());
+        event.accept(ModBlocks.GRAVEL_REDSTONE_ORE.get());
+        event.accept(ModBlocks.GRAVEL_LAPIS_ORE.get());
     }
 
     @SubscribeEvent
